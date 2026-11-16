@@ -77,11 +77,7 @@ public abstract class PlayerListMixin {
 
     @Inject(method = "broadcast", at = @At(value = "RETURN"))
     private void onBroadcastOver(Player player, double d, double e, double f, double g, ResourceKey<Level> resourceKey, Packet<?> packet, CallbackInfo ci) {
-        if (TempValues.broadcastEntity != null) {
-            TempValues.broadcastEntity = null;
-        }
-        if (TempValues.broadcastDamageSource != null) {
-            TempValues.broadcastDamageSource = null;
-        }
+        TempValues.BROADCAST_ENTITY.remove();
+        TempValues.BROADCAST_DAMAGE_SOURCE.remove();
     }
 }

@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ItemStackMixin {
     @Inject(method = "getUseDuration", at = @At("TAIL"), cancellable = true)
     public void getUseDuration(LivingEntity livingEntity, CallbackInfoReturnable<Integer> cir) {
-        if (TempValues.isCalledByDepressedPlayer) { //这里的isCalledByDepressedPlayer不能重置为false，因为ItemStack.getUseDuration()会被多次调用，不重置才会正常显示动画
+        if (TempValues.IS_CALLED_BY_DEPRESSED_PLAYER.get()) { //这里的isCalledByDepressedPlayer不能重置为false，因为ItemStack.getUseDuration()会被多次调用，不重置才会正常显示动画
             ItemStack itemStack = (ItemStack) (Object) this;
-            cir.setReturnValue(itemStack.getItem().getUseDuration(itemStack, livingEntity) * TempValues.playerMentalHealthLevel);
+            cir.setReturnValue(itemStack.getItem().getUseDuration(itemStack, livingEntity) * TempValues.PLAYER_MENTAL_HEALTH_LEVEL.get());
         }
     }
 }
