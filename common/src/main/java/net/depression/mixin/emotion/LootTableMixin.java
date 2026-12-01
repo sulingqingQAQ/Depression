@@ -20,19 +20,24 @@ public abstract class LootTableMixin {
     @Inject(method = "fill", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/storage/loot/LootContext;getRandom()Lnet/minecraft/util/RandomSource;"))
     private void onFill(CallbackInfo ci, @Local(ordinal = 0) ObjectArrayList<ItemStack> itemList) {
-        if (TempValues.lootPlayer == null) {
+        ServerPlayer lootPlayer = TempValues.LOOT_PLAYER.get();
+        if (lootPlayer == null) {
             return;
         }
-        double healValue = 0d;
-        for (ItemStack itemStack : itemList) {
-            if (itemStack.isEmpty()) {
-                return;
+        try {
+            double healValue = 0d;
+            for (ItemStack itemStack : itemList) {
+                if (itemStack.isEmpty()) {
+                    return;
+                }
+                healValue += MentalStatus.onLoot(lootPlayer, itemStack);
             }
-            healValue += MentalStatus.onLoot(TempValues.lootPlayer, itemStack);
+            if (healValue > 0.5) {
+                ActionbarHintPacket.sendLootHealPacket(lootPlayer);
+            }
         }
-        if (healValue > 0.5) {
-            ActionbarHintPacket.sendLootHealPacket(TempValues.lootPlayer);
+        finally {
+            TempValues.LOOT_PLAYER.remove();
         }
-        TempValues.lootPlayer = null;
     }
 }

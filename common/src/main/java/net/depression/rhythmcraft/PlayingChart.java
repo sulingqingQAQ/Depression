@@ -8,6 +8,7 @@ import dev.architectury.event.EventResult;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
 import net.depression.Depression;
+import net.depression.config.ServerConfig;
 import net.depression.mental.MentalStatus;
 import net.depression.mixin.rhythmcraft.PlayerListAccessor;
 import net.depression.mixin.rhythmcraft.PrimaryLevelDataAccessor;
@@ -24,6 +25,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -570,6 +572,11 @@ public class PlayingChart extends ServerLevel {
         String songId = buf.readCharSequence(buf.readInt(), StandardCharsets.UTF_8).toString();
         int difficulty = buf.readInt();
         boolean isEditMode = buf.readBoolean();
+        if (!ServerConfig.CHART_DIMENSION_ENABLED) { //服务器配置关掉了谱面维度：不开局，只提示一句
+            executeOnServer(player, () -> player.sendSystemMessage(Component.translatableWithFallback(
+                    "message.depression.rhythmcraft.chart_disabled", "RhythmCraft charts are disabled on this server.")));
+            return;
+        }
         executeOnServer(player, () -> {
             if (serverStopping(player)) {
                 return;

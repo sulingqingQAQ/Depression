@@ -15,6 +15,6 @@ public interface RandomizableContainerBlockEntityMixin {
     @Inject(method = "unpackLootTable", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/advancements/critereon/LootTableTrigger;trigger(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/resources/ResourceKey;)V"))
     private void onUnpackLootTable(Player player, CallbackInfo ci) {
-        TempValues.lootPlayer = (ServerPlayer) player;
+        TempValues.LOOT_PLAYER.set((ServerPlayer) player);
     }
 }

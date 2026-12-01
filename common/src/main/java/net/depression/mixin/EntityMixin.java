@@ -35,7 +35,12 @@ public abstract class EntityMixin {
 
     @Inject(method = "playStepSound", at = @At("HEAD"))
     private void playStepSound(CallbackInfo ci) {
-        TempValues.isStepSound = true;
+        TempValues.IS_STEP_SOUND.set(true);
+    }
+
+    @Inject(method = "playStepSound", at = @At("TAIL"))
+    private void playStepSoundTail(CallbackInfo ci) {
+        TempValues.IS_STEP_SOUND.remove();
     }
     @Inject(method = "playSound(Lnet/minecraft/sounds/SoundEvent;FF)V", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"))
@@ -43,11 +48,18 @@ public abstract class EntityMixin {
         if (level().isClientSide()) {
             return;
         }
-        if (TempValues.isStepSound) { //如果是脚步声的话就不触发PTSD，因为无法判断是什么生物
-            TempValues.isStepSound = false;
+        if (TempValues.IS_STEP_SOUND.get()) { //如果是脚步声的话就不触发PTSD，因为无法判断是什么生物
+            TempValues.IS_STEP_SOUND.remove();
             return;
         }
-        TempValues.broadcastEntity = (Entity) (Object) this;
+        TempValues.BROADCAST_ENTITY.set((Entity) (Object) this);
+    }
+
+    @Inject(method = "playSound(Lnet/minecraft/sounds/SoundEvent;FF)V", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V",
+            shift = At.Shift.AFTER))
+    private void playSoundAfter(CallbackInfo ci) {
+        TempValues.BROADCAST_ENTITY.remove();
     }
 
     @Inject(method = "save", at = @At("HEAD"), cancellable = true)

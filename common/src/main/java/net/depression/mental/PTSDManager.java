@@ -252,16 +252,18 @@ public class PTSDManager {
 
 
     public static void onPlaySound(ServerPlayer player) {
-        if (TempValues.broadcastEntity != null) {
+        Entity entity = TempValues.BROADCAST_ENTITY.get();
+        if (entity != null) {
             MentalStatus mentalStatus = Registry.mentalStatus.get(player.getUUID());
             if (mentalStatus != null) {
-                mentalStatus.ptsdManager.trigger(TempValues.broadcastEntity);
+                mentalStatus.ptsdManager.trigger(entity);
             }
         }
-        if (TempValues.broadcastDamageSource != null) {
+        List<String> damageSources = TempValues.BROADCAST_DAMAGE_SOURCE.get();
+        if (damageSources != null) {
             MentalStatus mentalStatus = Registry.mentalStatus.get(player.getUUID());
             if (mentalStatus != null) {
-                for (String damageSource : TempValues.broadcastDamageSource) {
+                for (String damageSource : damageSources) {
                     mentalStatus.ptsdManager.trigger(damageSource);
                 }
             }
@@ -276,7 +278,7 @@ public class PTSDManager {
         }
     }
 
-    public void trigger(String key) {
+    public synchronized void trigger(String key) {
         if (remainingValue.containsKey(key)) {
             if (remainingValue.get(key) == 30) {
                 return;
@@ -306,7 +308,7 @@ public class PTSDManager {
         }
     }
 
-    public void trigger(Entity entity) {
+    public synchronized void trigger(Entity entity) {
         String key = entity.getEncodeId();
         if (key == null) {
             return;

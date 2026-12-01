@@ -54,11 +54,21 @@ public abstract class ServerLevelMixin {
         onPlaySound(player, holder);
     }
 
+    @Inject(method = "playSeededSound(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V", at = @At("RETURN"))
+    private void playSeededSoundReturn(Player player, double d, double e, double f, Holder<SoundEvent> holder, SoundSource soundSource, float g, float h, long l, CallbackInfo ci) {
+        TempValues.BROADCAST_DAMAGE_SOURCE.remove();
+    }
+
+    @Inject(method = "playSeededSound(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V", at = @At("RETURN"))
+    private void playSeededSoundReturnEntity(Player player, net.minecraft.world.entity.Entity entity, Holder<SoundEvent> holder, SoundSource soundSource, float f, float g, long l, CallbackInfo ci) {
+        TempValues.BROADCAST_DAMAGE_SOURCE.remove();
+    }
+
     @Unique
     private void onPlaySound(@Nullable Player player, Holder<SoundEvent> holder) {
         String id = holder.value().getLocation().toString();
         if (PTSDManager.soundEventMap.containsKey(id)) {
-             TempValues.broadcastDamageSource = PTSDManager.soundEventMap.get(id);
+             TempValues.BROADCAST_DAMAGE_SOURCE.set(PTSDManager.soundEventMap.get(id));
              if (player != null) {
                  PTSDManager.onPlaySound((ServerPlayer) player);
              }

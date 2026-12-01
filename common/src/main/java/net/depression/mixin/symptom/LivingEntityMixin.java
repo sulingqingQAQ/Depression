@@ -29,13 +29,13 @@ public abstract class LivingEntityMixin {
         LivingEntity livingEntity = (LivingEntity) (Object) this;
         if (livingEntity instanceof Player) {
             ItemStack itemStack = livingEntity.getItemInHand(interactionHand);
-            TempValues.playerMentalHealthLevel = Tools.getPlayerMentalHealthLevel((Player) livingEntity);
+            TempValues.PLAYER_MENTAL_HEALTH_LEVEL.set(Tools.getPlayerMentalHealthLevel((Player) livingEntity));
             Item item = itemStack.getItem();
-            if (itemStack.get(DataComponents.FOOD) != null && !(item instanceof MedicineItem) && TempValues.playerMentalHealthLevel >= 2) { //如果吃的是食物且玩家食欲不振
-                TempValues.isCalledByDepressedPlayer = true;
+            if (itemStack.get(DataComponents.FOOD) != null && !(item instanceof MedicineItem) && TempValues.PLAYER_MENTAL_HEALTH_LEVEL.get() >= 2) { //如果吃的是食物且玩家食欲不振
+                TempValues.IS_CALLED_BY_DEPRESSED_PLAYER.set(true);
                 return;
             }
         }
-        TempValues.isCalledByDepressedPlayer = false;
+        TempValues.IS_CALLED_BY_DEPRESSED_PLAYER.set(false);
     }
 }
