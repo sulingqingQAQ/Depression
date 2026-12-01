@@ -3,6 +3,8 @@ package net.depression.mixin.rhythmcraft;
 import com.google.common.collect.ImmutableList;
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.Lifecycle;
+import net.depression.Depression;
+import net.depression.config.ServerConfig;
 import net.depression.rhythmcraft.PlayingChart;
 import net.depression.world.dimension.ModDimensions;
 import net.minecraft.client.gui.screens.worldselection.ConfirmExperimentalFeaturesScreen;
@@ -31,11 +33,14 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 
@@ -83,6 +88,25 @@ public abstract class MinecraftServerMixin {
         }
         return compoundTag;
     }
+    /**
+     * 配置关掉谱面维度时，开服遍历维度建世界时跳过 depression:chart，不建这个静态谱面世界。
+     * 注册表里的 LevelStem 照旧保留（{@link #getArguments} 仍能取到），只是不实例化。
+     * require = 0：目标调用若在别的版本里对不上，只是不跳过，不会导致开服失败。
+     */
+    @Redirect(method = "createLevels", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/core/Registry;entrySet()Ljava/util/Set;"), require = 0)
+    private Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> depression$skipChartLevel(Registry<LevelStem> registry) {
+        Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> entries = registry.entrySet();
+        if (ServerConfig.CHART_DIMENSION_ENABLED) {
+            return entries;
+        }
+        Set<Map.Entry<ResourceKey<LevelStem>, LevelStem>> filtered = new LinkedHashSet<>(entries);
+        if (filtered.removeIf(entry -> ModDimensions.CHART_STEM.equals(entry.getKey()))) {
+            Depression.LOGGER.info("[Depression] chart_dimension_enabled = false, skipping level {}", ModDimensions.CHART_STEM.location());
+        }
+        return filtered;
+    }
+
     @Inject(method = "createLevels", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/border/WorldBorder;applySettings(Lnet/minecraft/world/level/border/WorldBorder$Settings;)V"))
     private void getArguments(ChunkProgressListener chunkProgressListener, CallbackInfo ci) {

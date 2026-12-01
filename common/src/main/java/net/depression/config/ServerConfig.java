@@ -19,6 +19,11 @@ import java.util.List;
 import java.util.Map;
 
 public class ServerConfig {
+    /**
+     * 是否启用音游谱面维度（depression:chart）。关掉后开服不建静态谱面世界，也不允许开谱面局。
+     */
+    public static boolean CHART_DIMENSION_ENABLED = true;
+
     public static Double readDouble(FileConfig config, String key) {
         Double value;
         Object object = config.get(key);
@@ -88,6 +93,14 @@ public class ServerConfig {
             MentalStatus.DEFAULT_MENTAL_TRAIT = config.get("default_mental_trait");
         }
         MentalStatus.IS_RANDOM_CHOOSE_TRAIT = config.get("random_choose_mental_trait");
+        //谱面维度开关：旧配置文件（同版本号不会重写）没有这一项时按默认开，并补写进文件
+        if (config.get("chart_dimension_enabled") instanceof Boolean chartEnabled) {
+            CHART_DIMENSION_ENABLED = chartEnabled;
+        }
+        else {
+            CHART_DIMENSION_ENABLED = true;
+            config.set("chart_dimension_enabled", true);
+        }
 
         config.save();
         config.close();
@@ -500,6 +513,8 @@ public class ServerConfig {
                 onset_emotion_decrease = 0.05
                 random_choose_mental_trait = false
                 # default_mental_trait = "normal"
+                # Enable the RhythmCraft chart dimension (depression:chart). Set to false to skip creating it and disable chart sessions.
+                chart_dimension_enabled = true
                 """.formatted(Depression.MOD_VERSION));
         return writer;
     }

@@ -246,5 +246,6 @@
   "lyric.rhythmcraft.daylight.7": "我的生活一度不顺",
   "lyric.rhythmcraft.daylight.8": "但我明白勇敢本就不该如此轻易",
   "lyric.rhythmcraft.daylight.9": "于我而言",
-  "lyric.rhythmcraft.daylight.10": "这正是助我不断前行的关键所在"
+  "lyric.rhythmcraft.daylight.10": "这正是助我不断前行的关键所在",
+  "message.depression.rhythmcraft.chart_disabled": "服务器配置已关闭音游谱面维度，无法开局。"
 }
