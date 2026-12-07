@@ -2,6 +2,7 @@ package net.depression.listener;
 
 import dev.architectury.event.EventResult;
 import net.depression.mental.MentalStatus;
+import net.depression.mental.MentalTrait;
 import net.depression.mental.PTSDManager;
 import net.depression.network.ActionbarHintPacket;
 import net.depression.network.MentalStatusPacket;
@@ -81,15 +82,17 @@ public class EntityEventListener {
                     return EventResult.pass();
                 }
 
+                // New players can already have a profile while the trait selection screen is open.
+                MentalTrait trait = mentalStatus.mentalTrait;
                 double healValue = 0d;
-                if (MentalStatus.killHealEntity.containsKey(encodeId)) {
-                    healValue = mentalStatus.mentalHeal(encodeId, MentalStatus.killHealEntity.get(encodeId) * mentalStatus.mentalTrait.killMobMultiplier);
+                if (trait != null && MentalStatus.killHealEntity.containsKey(encodeId)) {
+                    healValue = mentalStatus.mentalHeal(encodeId, MentalStatus.killHealEntity.get(encodeId) * trait.killMobMultiplier);
                 }
                 if (encodeId != null && mentalStatus.PTSD.containsKey(encodeId)) {
                     mentalStatus.PTSD.put(encodeId, mentalStatus.PTSD.get(encodeId) - PTSDManager.KILL_PTSD_DECREASE);
                 }
-                else if (livingEntity instanceof Animal) {
-                    healValue = mentalStatus.mentalHeal(encodeId, mentalStatus.mentalTrait.killAnimalHealValue);
+                else if (trait != null && livingEntity instanceof Animal) {
+                    healValue = mentalStatus.mentalHeal(encodeId, trait.killAnimalHealValue);
                 }
                 if (healValue > 0.25) {
                     ActionbarHintPacket.sendKillEntityHealPacket(player, livingEntity.getName());
