@@ -9,7 +9,6 @@ import net.depression.network.ActionbarHintPacket;
 import net.depression.network.CloseEyePacket;
 import net.depression.network.MentalStatusPacket;
 import net.depression.rhythmcraft.PlayingChart;
-import net.depression.server.Registry;
 import net.depression.world.dimension.ModDimensions;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.ConfirmExperimentalFeaturesScreen;
@@ -46,9 +45,14 @@ public class BlockEventListener {
             return EventResult.pass();
         }
 
+        // Automation can break blocks without ever loading a player profile.
+        MentalStatus mentalStatus = MentalStatus.peek(playerUUID);
+        if (mentalStatus == null) {
+            return EventResult.pass();
+        }
+
         Block block = state.getBlock();
         String blockID = block.arch$registryName().toString();
-        MentalStatus mentalStatus = Registry.mentalStatus.get(player.getUUID());
         mentalStatus.mentalIllness.trigMentalFatigue();
         if (MentalStatus.breakHealBlock.containsKey(blockID)) {
             if (block instanceof CropBlock) {

@@ -75,9 +75,12 @@ public class EntityEventListener {
                 }
             }
             String encodeId = livingEntity.getEncodeId();
-            if (entity != null && entity instanceof Player) {
-                ServerPlayer player = (ServerPlayer) entity;
-                MentalStatus mentalStatus = Registry.mentalStatus.get(player.getUUID());
+            if (entity instanceof ServerPlayer player) {
+                MentalStatus mentalStatus = MentalStatus.peek(player.getUUID());
+                if (mentalStatus == null) {
+                    return EventResult.pass();
+                }
+
                 double healValue = 0d;
                 if (MentalStatus.killHealEntity.containsKey(encodeId)) {
                     healValue = mentalStatus.mentalHeal(encodeId, MentalStatus.killHealEntity.get(encodeId) * mentalStatus.mentalTrait.killMobMultiplier);
